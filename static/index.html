@@ -17,7 +17,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="/static/css/style.css?v=14">
 </head>
-<body class="dark-industrial-theme">
+<body class="light-industrial-theme">
 
   <!-- ========================================================= -->
   <!-- 1. LOGIN SCREEN                                           -->
@@ -30,10 +30,10 @@
     <div class="login-panel">
       <!-- Bright / Dark Mode Selector on Login Screen -->
       <div class="login-theme-switch-bar">
-        <button type="button" class="btn-theme-login" id="loginThemeBtnLight" onclick="setAppTheme('light')" title="Switch to Bright Industrial Mode">
+        <button type="button" class="btn-theme-login active" id="loginThemeBtnLight" onclick="setAppTheme('light')" title="Switch to Bright Industrial Mode">
           <span>☀ Bright</span>
         </button>
-        <button type="button" class="btn-theme-login active" id="loginThemeBtnDark" onclick="setAppTheme('dark')" title="Switch to Dark Control-Room Mode">
+        <button type="button" class="btn-theme-login" id="loginThemeBtnDark" onclick="setAppTheme('dark')" title="Switch to Dark Control-Room Mode">
           <span>◐ Dark</span>
         </button>
       </div>
@@ -176,11 +176,11 @@
       <!-- 21 & 22 & 23. BRIGHT / DARK MODE SELECTOR (Directly above Employee / Logout) -->
       <div class="sidebar-theme-container">
         <div class="theme-switch-wrapper">
-          <button type="button" class="btn-theme-mode" id="themeBtnLight" onclick="setAppTheme('light')" title="Switch to Bright Industrial Mode">
+          <button type="button" class="btn-theme-mode active" id="themeBtnLight" onclick="setAppTheme('light')" title="Switch to Bright Industrial Mode">
             <span class="theme-mode-icon">☀</span>
             <span class="theme-mode-text">Bright</span>
           </button>
-          <button type="button" class="btn-theme-mode active" id="themeBtnDark" onclick="setAppTheme('dark')" title="Switch to Dark Control-Room Mode">
+          <button type="button" class="btn-theme-mode" id="themeBtnDark" onclick="setAppTheme('dark')" title="Switch to Dark Control-Room Mode">
             <span class="theme-mode-icon">◐</span>
             <span class="theme-mode-text">Dark</span>
           </button>
@@ -2035,7 +2035,7 @@
   <!-- Application Scripts -->
   <script src="/static/js/charts.js"></script>
   <script src="/static/js/factory3d.js?v=8"></script>
-  <script src="/static/js/app.js?v=5"></script>
+  <script src="/static/js/app.js?v=6"></script>
   <script>
     // Initialize Lucide icons on load
     document.addEventListener("DOMContentLoaded", () => {

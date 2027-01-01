@@ -63,7 +63,7 @@ class SmartFactoryApp {
 
   // 21-24. THEME INITIALIZATION
   initAppTheme() {
-    const savedTheme = localStorage.getItem('twin_theme') || 'dark';
+    const savedTheme = localStorage.getItem('twin_theme_v2') || 'light';
     setAppTheme(savedTheme);
   }
 
@@ -185,7 +185,7 @@ class SmartFactoryApp {
     // 2. Dedicated Full 3D Plant in Digital Twin tab
     if (window.FactoryDigitalTwin && document.getElementById('twinCanvasDedicated')) {
       window.factoryTwin = new window.FactoryDigitalTwin('twinCanvasDedicated', 'fullscreenFloatingTags');
-      const savedTheme = localStorage.getItem('twin_theme') || 'dark';
+      const savedTheme = localStorage.getItem('twin_theme_v2') || 'light';
       window.factoryTwin.setTheme(savedTheme);
     }
   }
@@ -2553,7 +2553,7 @@ function setAppTheme(theme) {
   if (loginBtnLight) loginBtnLight.classList.toggle('active', isLight);
   if (loginBtnDark) loginBtnDark.classList.toggle('active', !isLight);
 
-  localStorage.setItem('twin_theme', isLight ? 'light' : 'dark');
+  localStorage.setItem('twin_theme_v2', isLight ? 'light' : 'dark');
 
   if (window.factoryTwin) {
     window.factoryTwin.setTheme(isLight ? 'light' : 'dark');
@@ -2624,7 +2624,7 @@ function navigateToKpiDeepDive() {
 
 // Auto-initialize theme on initial script load
 (function autoInitTheme() {
-  const savedTheme = localStorage.getItem('twin_theme') || 'dark';
+  const savedTheme = localStorage.getItem('twin_theme_v2') || 'light';
   setAppTheme(savedTheme);
 })();
 

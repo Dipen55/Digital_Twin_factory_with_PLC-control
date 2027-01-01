@@ -49,7 +49,7 @@
   }
 
   function applyTheme(theme) {
-    const activeTheme = theme === "light" ? "light" : "dark";
+    const activeTheme = theme === "dark" ? "dark" : "light";
     document.documentElement.dataset.theme = activeTheme;
     const button = $("#themeToggle");
     button.textContent = activeTheme === "dark" ? "☀ Bright" : "◐ Dark";
