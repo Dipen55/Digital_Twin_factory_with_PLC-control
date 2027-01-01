@@ -720,8 +720,8 @@
       ton: "On-delay timer"
     }[instruction.type] || "Ladder instruction";
     const switchableInput = ["contact", "nc"].includes(instruction.type) && isSwitchableContact(instruction.tag);
-    const contactSymbol = `<svg class="symbol contact-symbol" viewBox="0 0 58 24" aria-hidden="true"><path d="M0 12h24M34 12h24M25 3v18M33 3v18"${instruction.type === "nc" ? ' /><path d="M22 21 36 3"' : ""} /></svg>`;
-    const coilSymbol = `<svg class="symbol coil-symbol" viewBox="0 0 58 24" aria-hidden="true"><path d="M0 12h24M34 12h24M25 3c-6 4-6 14 0 18M33 3c6 4 6 14 0 18"/></svg>`;
+    const contactSymbol = `<svg class="symbol contact-symbol" viewBox="0 0 100 24" aria-hidden="true"><path d="M0 12h46M54 12h46M47 3v18M53 3v18"${instruction.type === "nc" ? ' /><path d="M44 21 56 3"' : ""} /></svg>`;
+    const coilSymbol = `<svg class="symbol coil-symbol" viewBox="0 0 100 24" aria-hidden="true"><path d="M0 12h38M62 12h38M39 3c-6 4-6 14 0 18M61 3c6 4 6 14 0 18"/></svg>`;
     const symbol = instruction.type === "contact" || instruction.type === "nc"
       ? contactSymbol
       : instruction.type === "coil" || instruction.type === "set" || instruction.type === "reset"
