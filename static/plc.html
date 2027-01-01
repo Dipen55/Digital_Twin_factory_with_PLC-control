@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1017">
+  <title>Virtual PLC Engineering | Smart Factory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/plc.css?v=17">
+</head>
+<body>
+  <div class="plc-shell">
+    <header class="topbar">
+      <a class="brand" href="/" title="Return to Factory Dashboard">
+        <span class="brand-mark">V</span>
+        <span><strong>SMART FACTORY PLC</strong><small>ENGINEERING STUDIO</small></span>
+      </a>
+      <div class="project-heading">
+        <span class="eyebrow">PROJECT</span>
+        <strong id="projectNameLabel">Smart Factory Automation</strong>
+        <span class="project-version">v1.0</span>
+      </div>
+      <div class="topbar-right">
+        <span class="connection-pill"><i></i> FACTORY DATA CONNECTED</span>
+        <button class="tool-btn theme-toggle" type="button" id="themeToggle" aria-pressed="false" title="Switch to bright mode">☀ Bright</button>
+        <a class="dashboard-link" href="/">Factory dashboard <span>↗</span></a>
+        <button class="avatar" aria-label="Engineer profile">MV</button>
+      </div>
+    </header>
+
+    <nav class="menubar" aria-label="Main menu">
+      <button data-menu="Project">Project</button><button data-menu="Edit">Edit</button>
+      <button data-menu="View">View</button><button data-menu="Insert">Insert</button>
+      <button data-menu="Online">Online</button><button data-menu="Debug">Debug</button>
+      <button data-menu="Tools">Tools</button><button data-menu="Options">Options</button>
+      <button data-menu="Window">Window</button><button data-menu="Help">Help</button>
+    </nav>
+    <div class="menu-popup hidden" id="menuPopup" role="menu"></div>
+
+    <section class="toolbar" aria-label="Project tools">
+      <div class="tool-group">
+        <button class="tool-btn" id="newProjectBtn" title="Create a new project"><span class="tool-icon">＋</span>New</button>
+        <button class="tool-btn" id="openProjectBtn" title="Open a PLC project JSON file"><span class="tool-icon">↗</span>Open</button>
+        <button class="tool-btn" id="saveProjectBtn" title="Save project in this browser"><span class="tool-icon">▣</span>Save</button>
+        <button class="tool-btn" id="saveAsBtn" title="Save a copy of this project"><span class="tool-icon">▧</span>Save as</button>
+        <button class="tool-btn" id="exportProjectBtn" title="Export versioned project JSON"><span class="tool-icon">⇩</span>Export</button>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="tool-group">
+        <button class="tool-btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled><span class="tool-icon">↶</span></button>
+        <button class="tool-btn" id="redoBtn" title="Redo (Ctrl+Y)" disabled><span class="tool-icon">↷</span></button>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="tool-group">
+        <button class="tool-btn compile-btn" id="compileBtn"><span class="tool-icon">✓</span>Compile</button>
+        <button class="tool-btn" id="startPlcBtn" disabled title="Compile the factory project before starting"><span class="tool-icon">▶</span>Start PLC</button>
+        <button class="tool-btn" id="stopPlcBtn" disabled title="Stop the virtual PLC"><span class="tool-icon">■</span>Stop</button>
+        <button class="tool-btn disabled-tool" disabled title="Pause is not implemented"><span class="tool-icon">Ⅱ</span>Pause</button>
+        <button class="tool-btn disabled-tool" disabled title="Single-scan mode is not implemented"><span class="tool-icon">▷</span>Single scan</button>
+        <button class="tool-btn" id="monitorPlcBtn" title="Open runtime information"><span class="tool-icon">◉</span>Monitor</button>
+      </div>
+      <div class="toolbar-spacer"></div>
+      <div class="runtime-state"><span class="state-light"></span><span id="runtimeStateText">PLC NOT COMPILED</span></div>
+      <input id="projectFileInput" type="file" accept=".json,application/json" hidden>
+    </section>
+
+    <main class="workbench">
+      <aside class="project-panel panel">
+        <div class="panel-heading"><span>PROJECT TREE</span><button class="icon-btn" title="Collapse project tree">−</button></div>
+        <div class="tree-search"><span>⌕</span><input id="treeSearch" type="search" placeholder="Find in project"></div>
+        <div class="project-tree" id="projectTree">
+          <div class="tree-root"><span class="tree-caret">⌄</span><span class="tree-folder">▣</span><strong id="treeProjectName">Smart Factory Automation</strong></div>
+          <button class="tree-row tree-expand" data-target="deviceTree"><span class="tree-indent"></span><span class="tree-caret">⌄</span><span class="tree-icon blue">▦</span>Devices &amp; Networks</button>
+          <div class="tree-children" id="deviceTree"><button class="tree-row" data-view="devices"><span class="tree-indent double"></span><span class="tree-icon">◇</span>Factory connection</button></div>
+          <button class="tree-row tree-expand" data-target="plcTree"><span class="tree-indent"></span><span class="tree-caret">⌄</span><span class="tree-icon blue">◉</span>Virtual PLC</button>
+          <div class="tree-children" id="plcTree">
+            <button class="tree-row" data-view="hardware"><span class="tree-indent double"></span><span class="tree-icon">▤</span>Device Configuration</button>
+            <button class="tree-row" data-view="tags"><span class="tree-indent double"></span><span class="tree-icon amber">▦</span>PLC Tags <span class="tree-count" id="tagCountBadge">—</span></button>
+            <button class="tree-row" data-view="types"><span class="tree-indent double"></span><span class="tree-icon">◇</span>PLC Data Types</button>
+            <button class="tree-row tree-expand" data-target="programTree"><span class="tree-indent double"></span><span class="tree-caret">⌄</span><span class="tree-icon violet">▤</span>Program Blocks</button>
+            <div class="tree-children" id="programTree">
+              <button class="tree-row tree-expand" data-target="obTree"><span class="tree-indent triple"></span><span class="tree-caret">⌄</span><span class="tree-icon violet">▣</span>Organization Blocks</button>
+              <div class="tree-children" id="obTree"><button class="tree-row selected" data-view="ladder"><span class="tree-indent quad"></span><span class="tree-icon violet">▱</span>OB1_Main <span class="block-state">!</span></button></div>
+              <div class="tree-root tree-section muted-tree"><span class="tree-indent triple"></span><span class="tree-icon">▣</span><strong>Function Blocks</strong></div>
+              <div class="tree-root tree-section muted-tree"><span class="tree-indent triple"></span><span class="tree-icon">ƒ</span><strong>Functions</strong></div>
+              <div class="tree-root tree-section muted-tree"><span class="tree-indent triple"></span><span class="tree-icon">▤</span><strong>Data Blocks</strong></div>
+            </div>
+            <button class="tree-row" data-view="watch"><span class="tree-indent double"></span><span class="tree-icon green">◉</span>Watch &amp; Force Tables</button>
+            <button class="tree-row" data-view="crossref"><span class="tree-indent double"></span><span class="tree-icon">⇄</span>Cross References</button>
+            <button class="tree-row" data-view="diagnostics"><span class="tree-indent double"></span><span class="tree-icon red">◈</span>Online &amp; Diagnostics</button>
+            <button class="tree-row" data-view="alarms"><span class="tree-indent double"></span><span class="tree-icon amber">⚠</span>Factory Alarms</button>
+            <button class="tree-row" data-view="runtime"><span class="tree-indent double"></span><span class="tree-icon">ⓘ</span>Runtime Information</button>
+          </div>
+          <button class="tree-row tree-expand" data-target="inventoryTree"><span class="tree-indent"></span><span class="tree-caret">⌄</span><span class="tree-icon amber">⌂</span>Factory Inventory <span class="tree-count" id="tagCountBadgeInventory">—</span></button>
+          <div class="tree-children" id="inventoryTree"><div class="tree-muted">Loading actual zone/equipment records…</div></div>
+        </div>
+        <div class="tree-footer">
+          <div class="factory-link-icon">⌂</div>
+          <div><strong>Factory inventory</strong><small id="inventorySummary">Loading machine tags…</small></div>
+          <span class="live-dot"></span>
+        </div>
+      </aside>
+
+      <section class="editor-column">
+        <div class="editor-tabs" id="editorTabs">
+          <button class="editor-tab active" data-view="ladder"><span class="tab-glyph violet">▱</span>OB1_Main <span class="tab-close">×</span></button>
+          <button class="editor-tab" data-view="tags"><span class="tab-glyph amber">▦</span>PLC Tags</button>
+          <button class="editor-tab" data-view="diagnostics"><span class="tab-glyph red">◈</span>Diagnostics</button>
+        </div>
+
+        <section class="workspace-view active" id="view-ladder">
+          <div class="editor-titlebar">
+            <div><div class="breadcrumbs">Program Blocks <span>›</span> Organization Blocks <span>›</span> OB1_Main</div><h1>OB1_Main <span class="block-type">ORGANIZATION BLOCK</span></h1></div>
+            <div class="editor-title-actions"><span class="unsaved-dot" id="unsavedDot"></span><span id="saveState">All changes saved</span><button class="small-btn" id="addNetworkBtn">＋ Add network</button></div>
+          </div>
+          <div class="integration-notice compact-notice"><span class="notice-symbol">i</span><strong>Simulation only</strong><span>Virtual inputs and outputs do not control physical PLCs or safety circuits.</span><button id="openDiagnosticsBtn">I/O runtime →</button></div>
+          <div class="maintenance-runtime-notice" id="plcMaintenanceNotice" role="status" hidden></div>
+          <div class="ladder-toolbar">
+            <div class="ladder-tool-left"><span class="tool-caption">OB1 · LADDER</span><span class="zoom-label">Zoom</span><button class="zoom-btn" id="zoomOutBtn">−</button><span id="zoomValue">100%</span><button class="zoom-btn" id="zoomInBtn">＋</button></div>
+            <div class="ladder-tool-right"><span class="edit-state"><i></i> SOFTWARE CPU</span></div>
+          </div>
+          <div class="ladder-scroller" id="ladderScroller">
+            <div class="network-list" id="networkList"></div>
+            <div class="ladder-empty" id="ladderEmpty">
+              <div class="empty-icon">⌁</div>
+              <h2>No validated factory logic yet</h2>
+              <p>This is a blank user project. The default Smart Factory Automation project loads the zone-by-zone factory Ladder program and simulated Twin I/O mappings.</p>
+              <button class="primary-btn" id="emptyAddNetworkBtn">＋ Create first network</button>
+            </div>
+          </div>
+          <section class="ladder-properties" aria-label="Instruction properties">
+            <div class="properties-tabs"><strong>Properties</strong><span>Info</span><span>Diagnostics</span><span>Compile</span></div>
+            <div class="properties-content">
+              <div id="selectedInstructionPanel"><div class="selection-empty">Select a contact or coil to view properties.</div></div>
+              <div class="program-properties"><div class="property-row"><span>Block</span><strong>OB1_Main</strong></div><div class="property-row"><span>Networks</span><strong id="networkProperty">0</strong></div><div class="property-row"><span>Compile</span><strong class="status-text" id="compileProperty">Not compiled</strong></div></div>
+            </div>
+          </section>
+        </section>
+
+        <section class="workspace-view" id="view-tags">
+          <div class="editor-titlebar"><div><div class="breadcrumbs">Virtual PLC <span>›</span> Tag management</div><h1>PLC Tags <span class="block-type">PROJECT &amp; FACTORY SIGNALS</span></h1></div><div class="editor-title-actions"><span class="read-only-label">MAPPED DATA · READ ONLY</span></div></div>
+          <div class="tag-summary-cards" id="tagSummaryCards"></div>
+          <div class="table-toolbar"><label class="table-search">⌕ <input id="tagSearch" type="search" placeholder="Search PLC signal, machine tag, or zone"></label><select id="tagZoneFilter"><option value="">All zones</option></select><select id="tagStatusFilter"><option value="">All statuses</option><option>RUNNING</option><option>WARNING</option><option>FAULT</option><option>OFFLINE</option></select><span class="result-count" id="tagResultCount"></span></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>TAG / ID</th><th>MACHINE / EQUIPMENT</th><th>ZONE</th><th>DATA TYPE</th><th>PLC DIRECTION</th><th>LIVE STATUS</th><th>SOURCE</th></tr></thead><tbody id="tagTableBody"><tr><td colspan="7" class="loading-cell">Loading live factory inventory…</td></tr></tbody></table></div>
+          <div class="table-footnote"><span>i</span> Machine records remain read-only. PLC inputs are explicitly mapped to machine RUNNING state or Twin product occupancy; PLC outputs are virtual zone run permissives, not physical addresses.</div>
+        </section>
+
+        <section class="workspace-view" id="view-hardware">
+          <div class="editor-titlebar"><div><div class="breadcrumbs">Virtual PLC <span>›</span> Devices &amp; Networks <span>›</span> Device Configuration</div><h1>Virtual Hardware <span class="block-type">SOFTWARE CPU</span></h1></div></div>
+          <div class="hardware-layout">
+            <div class="hardware-card cpu-card"><div class="hardware-icon">▣</div><span class="eyebrow">VIRTUAL DEVICE</span><h2>Software PLC</h2><p>No vendor hardware connection</p><div class="hardware-spec"><span>Execution engine</span><strong>Server-side scan</strong><span>Scan period</span><strong>100 ms</strong><span>Input image</span><strong>Machine + Twin feedback</strong><span>Output image</span><strong>Zone run permissives</strong></div><div class="hardware-callout">Software-only simulation. It does not connect to physical PLC hardware or safety circuits.</div></div>
+            <div class="hardware-card modules-card"><div class="card-title-row"><div><span class="eyebrow">CONFIGURATION</span><h2>Virtual I/O modules</h2></div><span class="not-configured">SOFTWARE MAPPED</span></div><div class="module-empty"><div>▦</div><strong>Explicit virtual BOOL signals</strong><p>Machine-ready inputs use source RUNNING status and capacity inputs use Twin occupancy by default. Runtime Information can force inputs for simulation tests.</p><button class="small-btn" id="viewTagGapsBtn">Review signal table</button></div></div>
+          </div>
+        </section>
+
+        <section class="workspace-view" id="view-watch">
+          <div class="editor-titlebar"><div><div class="breadcrumbs">Virtual PLC <span>›</span> Online &amp; Diagnostics</div><h1>Watch Tables <span class="block-type">LIVE FACTORY READ-ONLY</span></h1></div></div>
+          <div class="watch-explainer"><span>◉</span><div><strong>Live machine telemetry</strong><p>Values below are read from the existing dashboard API. They are monitoring data, not PLC process-image values.</p></div></div>
+          <div class="table-toolbar"><label class="table-search">⌕ <input id="watchSearch" type="search" placeholder="Filter monitored machines"></label><span class="live-refresh"><i></i> Refreshes every 2 seconds</span></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>DIGITAL TWIN MACHINE / TAG</th><th>STATUS</th><th>HEALTH</th><th>LOAD</th><th>TEMP °C</th><th>VIBRATION mm/s</th><th>CURRENT A</th></tr></thead><tbody id="watchTableBody"><tr><td colspan="7" class="loading-cell">Loading live values…</td></tr></tbody></table></div>
+        </section>
+
+        <section class="workspace-view" id="view-diagnostics">
+          <div class="editor-titlebar"><div><div class="breadcrumbs">Virtual PLC <span>›</span> Online &amp; Diagnostics</div><h1>Diagnostics <span class="block-type">INTEGRATION STATUS</span></h1></div></div>
+          <div class="diagnostic-banner"><span class="diagnostic-icon">i</span><div><strong>Software PLC runtime is connected to the Digital Twin</strong><p>The server compiles and scans OB1_Main at 100 ms. The 3D Twin reports zone product occupancy and obeys the virtual zone run outputs while PLC mode is active.</p></div></div>
+          <div class="diagnostic-grid">
+            <article class="diagnostic-card"><span class="diag-number">01</span><div><h3>Machine readiness</h3><p>Virtual Ready inputs follow the matching machine record by default. WARNING, FAULT and OFFLINE states de-energize affected and downstream run permissives unless you explicitly force that virtual input for a simulation test.</p><small>Mapped from exact factory machine tags</small></div><span class="diag-state">MAPPED</span></article>
+            <article class="diagnostic-card"><span class="diag-number">02</span><div><h3>Zone capacity feedback</h3><p>Discrete capacity inputs are derived from actual moving-product occupancy in each path segment and returned to the server scan.</p><small>Closed-loop Twin feedback</small></div><span class="diag-state">MAPPED</span></article>
+            <article class="diagnostic-card"><span class="diag-number">03</span><div><h3>Preserved source conditions</h3><p>CV-005 FAULT, MTR-003 WARNING and DSP-001 OFFLINE remain unchanged in factory data. Their mapped PLC inputs can be forced only in the virtual process image.</p><small>Source records remain read-only</small></div><span class="diag-state">INTERLOCKED</span></article>
+            <article class="diagnostic-card"><span class="diag-number">04</span><div><h3>Simulation boundary</h3><p>The E-stop input is a documented virtual simulation input. No physical safety circuit, real machine command, or vendor PLC connection exists.</p><small>Software Twin only</small></div><span class="diag-state">SIMULATED</span></article>
+          </div>
+          <div class="gap-note">The exact missing equipment identifiers and integration evidence are documented in <a href="/factory-analysis" target="_blank" rel="noreferrer">EXISTING_FACTORY_ANALYSIS.md ↗</a>.</div>
+        </section>
+
+        <section class="workspace-view" id="view-devices">
+          <div class="editor-titlebar"><div><div class="breadcrumbs">Project <span>›</span> Devices &amp; Networks</div><h1>Devices &amp; Networks</h1></div></div>
+          <div class="diagnostic-banner"><span class="diagnostic-icon">i</span><div><strong>Factory Twin and virtual PLC</strong><p>The existing FastAPI machine records remain the source of equipment readiness. The PLC scan exchanges explicit zone capacity inputs and run-permissive outputs with the Three.js product path.</p></div></div>
+          <div class="device-overview"><div class="device-node active"><span>◇</span><strong>Smart Factory Digital Twin</strong><small>Machine status + product occupancy</small></div><div class="device-connector">·········································· <span>virtual I/O API</span></div><div class="device-node active"><span>▣</span><strong>Virtual PLC</strong><small>100 ms Ladder scan runtime</small></div></div>
+        </section>
+        <section class="workspace-view" id="view-types">
+          <div class="editor-titlebar"><div><div class="breadcrumbs">Virtual PLC <span>›</span> Data types</div><h1>PLC Data Types <span class="block-type">AVAILABLE INTERNAL TYPE</span></h1></div></div>
+          <div class="diagnostic-banner"><span class="diagnostic-icon">i</span><div><strong>Virtual BOOL Ladder execution is supported</strong><p>Contacts, parallel branches, coils, set/reset latches, TON timers and CTU counters execute in the software scan.</p></div></div>
+          <div class="type-list"><div><code>BOOL</code><span>Virtual input, output and internal memory</span><strong>Supported by editor and scan runtime</strong></div><div><code>CTU / TON</code><span>Edge-counted CTU and non-retentive on-delay timer</span><strong>Supported by editor and scan runtime</strong></div><div class="type-unsupported">BYTE · WORD · DWORD · INT · DINT · REAL · TIME · STRING <span>Not yet implemented</span></div></div>
+        </section>
+        <section class="workspace-view" id="view-crossref">
+          <div class="editor-titlebar"><div><div class="breadcrumbs">Virtual PLC <span>›</span> Cross References</div><h1>Cross References <span class="block-type">CURRENT PROJECT</span></h1></div></div>
+          <div class="table-toolbar"><label class="table-search">⌕ <input id="crossRefSearch" type="search" placeholder="Search project tag usage"></label><span class="result-count" id="crossRefCount">0 references</span></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>TAG</th><th>SCOPE</th><th>BLOCK</th><th>NETWORK</th><th>INSTRUCTION</th></tr></thead><tbody id="crossRefBody"></tbody></table></div>
+        </section>
+        <section class="workspace-view" id="view-alarms">
+          <div class="editor-titlebar"><div><div class="breadcrumbs">Factory Inventory <span>›</span> Alarms</div><h1>Factory Alarms <span class="block-type">LIVE DASHBOARD DATA</span></h1></div></div>
+          <div class="diagnostic-banner"><span class="diagnostic-icon">i</span><div><strong>Factory alarms remain owned by the existing dashboard</strong><p>This page does not acknowledge, reset, or alter machine alarms. PLC-originated diagnostics will appear after a real runtime and I/O contract are implemented.</p></div></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>ALARM ID</th><th>EQUIPMENT</th><th>SEVERITY</th><th>MESSAGE</th><th>STATE</th></tr></thead><tbody id="alarmTableBody"></tbody></table></div>
+        </section>
+        <section class="workspace-view" id="view-runtime">
+          <div class="editor-titlebar"><div><div class="breadcrumbs">Virtual PLC <span>›</span> Runtime Information</div><h1>Runtime Information <span class="block-type" id="runtimeTitleState">NOT COMPILED</span></h1></div></div>
+          <div class="runtime-summary-grid"><div><span>Mode</span><strong id="runtimeModeValue">STOPPED</strong></div><div><span>Scan count</span><strong id="runtimeScanValue">0</strong></div><div><span>Inputs</span><strong id="runtimeInputsValue">0</strong></div><div><span>Outputs</span><strong id="runtimeOutputsValue">0</strong></div><div><span>Twin feedback</span><strong id="runtimeTwinValue">Waiting for Twin feedback</strong></div></div>
+          <section class="runtime-io-card">
+            <div class="runtime-io-heading">
+              <div><h2>PLC input image</h2><p>While RUNNING, clicking a machine Ready contact toggles that machine's Twin state and Dashboard PLC badge. Other forceable contacts toggle their PLC input; Release restores the mapped source.</p></div>
+              <button class="small-btn" id="releaseAllForcesBtn" type="button">Release all forces</button>
+            </div>
+            <div id="runtimeInputList" class="runtime-input-list"><div class="selection-empty">Compile the project to inspect virtual inputs.</div></div>
+            <p class="runtime-io-note">Simulation only: forced values do not change factory equipment records or connect to physical hardware.</p>
+          </section>
+          <div class="runtime-info-card"><span class="runtime-info-mark">▱</span><div><h2>Factory PLC scan runtime</h2><p>OB1_Main executes on the server. Machine readiness and zone occupancy follow factory/Twin sources when available; simulated input forces let you test ladder behavior without changing source records or requiring the Dashboard to be open.</p><div id="runtimeCounterList" class="runtime-output-list"></div><div id="runtimeOutputList" class="runtime-output-list"></div><a href="/factory-analysis">Review source equipment and mapped signals ↗</a></div></div>
+        </section>
+      </section>
+
+      <aside class="inspector-panel panel">
+        <div class="panel-heading"><span>INSTRUCTION TOOLBOX</span></div>
+        <div class="toolbox-content" id="ladderTasks">
+          <label class="toolbox-search">⌕ <input type="search" placeholder="Find instruction" aria-label="Find instruction"></label>
+          <div class="task-category">BASIC</div>
+          <div class="toolbox-grid">
+            <button class="task-instruction" data-instruction="contact"><span>—| |—</span><small>N.O.</small></button>
+            <button class="task-instruction" data-instruction="nc"><span>—|/|—</span><small>N.C.</small></button>
+            <button class="task-instruction" data-instruction="coil"><span>—( )—</span><small>Coil</small></button>
+            <button class="task-instruction" data-instruction="set"><span>( S )</span><small>Set</small></button>
+            <button class="task-instruction" data-instruction="reset"><span>( R )</span><small>Reset</small></button>
+            <button class="task-instruction" data-instruction="ctu"><span>CTU</span><small>Counter</small></button>
+            <button class="task-instruction" data-instruction="ton"><span>TON</span><small>Timer</small></button>
+            <button class="task-instruction" data-instruction="branch"><span>┬ ┴</span><small>OR branch</small></button>
+          </div>
+          <div class="toolbox-note">Click toolbox items to add them. While RUN, click a machine Ready contact to toggle its Twin state and Dashboard badge; other forceable contacts toggle their input. Shift-click to select; release forces in Runtime Information.</div>
+          <button class="toolbox-runtime" type="button" id="toolboxRuntimeBtn">Open I/O &amp; runtime</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="bottom-panel">
+      <div class="bottom-tabs"><button data-bottom="properties">Properties</button><button data-bottom="info">Info</button><button data-bottom="diagnostics">Diagnostics</button><button data-bottom="compile">Compile</button><button class="active" data-bottom="messages">Messages <span id="messageBadge">0</span></button><button data-bottom="events">Events</button></div>
+      <div class="bottom-content" id="bottomContent"><span class="bottom-ok">✓</span><span id="bottomMessage">Ready. Factory inventory will load from the existing API.</span><span class="bottom-time" id="bottomTime"></span></div>
+      <div class="statusbar"><span><i class="live-dot"></i> API <b id="apiStatus">CONNECTING</b></span><span>Factory tags <b id="footerTagCount">—</b></span><span>VIRTUAL CPU <b id="footerCpuMode">STOPPED</b></span><span class="statusbar-spacer"></span><span>Smart Factory · Virtual PLC Studio</span></div>
+    </footer>
+    <dialog class="plc-dialog" id="appDialog">
+      <form method="dialog" id="appDialogForm">
+        <div class="dialog-kicker">VIRTUAL PLC STUDIO</div>
+        <h2 id="appDialogTitle">Project action</h2>
+        <p id="appDialogMessage"></p>
+        <label id="appDialogInputWrap" class="dialog-input-wrap"><span id="appDialogInputLabel">Name</span><input id="appDialogInput" autocomplete="off"></label>
+        <div class="dialog-actions"><button type="submit" value="cancel" class="small-btn">Cancel</button><button type="submit" value="confirm" class="primary-btn" id="appDialogConfirm">Confirm</button></div>
+      </form>
+    </dialog>
+    <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  </div>
+  <script src="/static/js/plc.js?v=22"></script>
+</body>
+</html>
